@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/oracle-hr-rbac-client-java.iml" filepath="$PROJECT_DIR$/oracle-hr-rbac-client-java.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/oracle-hr-rbac-client-java.iml" filepath="$PROJECT_DIR$/.idea/oracle-hr-rbac-client-java.iml" />
     </modules>
   </component>
 </project>
