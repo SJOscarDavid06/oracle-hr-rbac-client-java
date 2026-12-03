@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/sql/01_create_user_and_grants.sql" value="c80f5086-d299-49d4-9699-a9be0c85f43a" />
+  </component>
+</project>
