@@ -96,8 +96,3 @@ GRANT SELECT ON hr.employees_seq TO app_hr_user;
 
 ---
 
-## Equipo de Desarrollo
-
-* **Integrante 1:** Gestión de usuarios, privilegios de lectura/sesión y consultas relacionales base.
-* **Integrante 2:** Privilegios de escritura (`INSERT`), flujo de alta de empleados y reporte dinámico con filtros.
-* **Integrante 3:** Auditoría de restricciones de acceso, reporte analítico de managers y consolidación documental.
