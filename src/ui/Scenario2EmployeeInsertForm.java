@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
  * Interfaz gráfica para el Escenario 2: Inserción de nuevos empleados en HR.EMPLOYEES.
  * Compatible con IntelliJ IDEA Swing UI Designer (vinculada a Scenario2EmployeeInsertForm.form).
  */
-public class Scenario2EmployeeInsertForm {
+public class Scenario2EmployeeInsertForm implements ScenarioScreen {
 
     // Colores definidos en la guía de diseño (tema_diseño.md)
     private static final Color BG_CANVAS = Color.decode("#F8FAFC");
@@ -109,6 +109,10 @@ public class Scenario2EmployeeInsertForm {
      * Aplica bordes, márgenes internos, cursores y efectos hover acorde a la guía visual.
      */
     private void applyThemeStyling() {
+        // El diseñador toma "&" como marca de atajo y lo quita del texto; por eso se asigna aquí
+        navScenario1Button.setText("Scenario 1: Employees & City");
+        navScenario3Button.setText("Scenario 3: Employees & Manager");
+
         // Bordes y espaciado de tarjetas
         formCardPanel.setBorder(new CompoundBorder(
                 new LineBorder(BORDER_SUBTLE, 1, true),
@@ -346,8 +350,17 @@ public class Scenario2EmployeeInsertForm {
         recordCountLabel.setText(count == 1 ? "1 record" : count + " records");
     }
 
+    @Override
     public JPanel getRootPanel() {
         return rootPanel;
+    }
+
+    @Override
+    public JButton[] getNavigationButtons() {
+        return new JButton[]{
+                navScenario1Button, navScenario2Button, navScenario3Button,
+                navScenario4Button, navScenario5Button
+        };
     }
 
     public JButton getSaveEmployeeButton() {
@@ -367,24 +380,9 @@ public class Scenario2EmployeeInsertForm {
     }
 
     /**
-     * Punto de entrada independiente para previsualizar la ventana del Escenario 2.
+     * Punto de entrada independiente: abre la aplicación en el Escenario 2.
      */
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignored) {
-                // Se mantiene el Look and Feel por defecto si falla el del sistema
-            }
-
-            JFrame frame = new JFrame("Oracle HR RBAC Client — Scenario 2");
-            frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-            frame.setContentPane(new Scenario2EmployeeInsertForm().getRootPanel());
-            frame.setSize(1200, 760);
-            frame.setMinimumSize(new Dimension(1024, 680));
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
+        ScreenNavigator.launch(2);
     }
 }
-
