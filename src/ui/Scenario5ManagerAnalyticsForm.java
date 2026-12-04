@@ -1,5 +1,6 @@
 package ui;
 
+import dao.ReportDao;
 import model.InputValidator;
 import model.ManagerFilter;
 import model.ValidationException;
@@ -15,7 +16,6 @@ import java.util.concurrent.ExecutionException;
  * Interfaz gráfica para el Escenario 5: agregados por manager.
  *
  * <p>La pantalla no contiene JDBC: recibe los datos a través de {@link DataProvider}.
- * Buscar "TODO CONSULTAS" para ver dónde se conecta el acceso a datos.
  */
 public class Scenario5ManagerAnalyticsForm implements ScenarioScreen {
 
@@ -24,7 +24,6 @@ public class Scenario5ManagerAnalyticsForm implements ScenarioScreen {
                              BigDecimal averageSalary, String topPaidEmployee, BigDecimal topSalary) {
     }
 
-    // TODO CONSULTAS (Escenario 5): implementar esta interfaz con los agregados por manager.
     @FunctionalInterface
     public interface DataProvider {
 
@@ -76,9 +75,8 @@ public class Scenario5ManagerAnalyticsForm implements ScenarioScreen {
     private DefaultTableModel tableModel;
     private DataProvider dataProvider;
 
-    // TODO CONSULTAS (Escenario 5): texto que muestra "Inspect SQL / Session".
-    // Se asigna con setSqlPreview(...) desde ScreenNavigator.
-    private String sqlPreview = "-- The query for this scenario has not been connected yet.";
+    private String sqlPreview = ReportDao.managerReportQuery(
+            new ManagerFilter(null, null)).sql();
 
     public Scenario5ManagerAnalyticsForm() {
         applyThemeStyling();
