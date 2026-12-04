@@ -147,7 +147,7 @@
                 <properties>
                   <font name="Segoe UI" size="12" style="1"/>
                   <foreground color="-15309516"/>
-                  <text value="● USER: APP_HR_USER"/>
+                  <text value="● USER: (not connected)"/>
                 </properties>
               </component>
             </children>
@@ -259,7 +259,7 @@
                     <properties>
                       <font name="Segoe UI" size="13" style="1"/>
                       <foreground color="-14799557"/>
-                      <text value="Employee ID *"/>
+                      <text value="Employee ID"/>
                     </properties>
                   </component>
                   <component id="f1002" class="javax.swing.JTextField" binding="employeeIdField">
@@ -269,8 +269,10 @@
                       </grid>
                     </constraints>
                     <properties>
+                      <editable value="false"/>
                       <font name="Segoe UI" size="13" style="0"/>
-                      <toolTipText value="Unique numeric ID (or generated from HR.EMPLOYEES_SEQ)"/>
+                      <text value="Auto (EMPLOYEES_SEQ)"/>
+                      <toolTipText value="Generated automatically from HR.EMPLOYEES_SEQ upon save"/>
                     </properties>
                   </component>
                   <component id="f1003" class="javax.swing.JLabel" binding="firstNameLabel">
