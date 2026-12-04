@@ -32,6 +32,7 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
             List<Option<Integer>> managers) {
     }
 
+    // TODO CONSULTAS (Escenario 2): implementar esta interfaz y conectarla en ScreenNavigator.
     public interface DataProvider {
         Catalogs loadCatalogs() throws Exception;
 
