@@ -80,7 +80,7 @@ GRANT SELECT ON hr.employees_seq TO app_hr_user;
 
 ## Requisitos y Ejecución
 
-* **Java JDK:** 11 o superior.
+* **Java JDK:** 17 o superior.
 * **Driver JDBC:** `ojdbc8.jar` o `ojdbc11.jar` añadido al *classpath* del proyecto.
 * **Oracle Database:** Instancia activa con el esquema `HR` desbloqueado.
 
@@ -95,4 +95,3 @@ GRANT SELECT ON hr.employees_seq TO app_hr_user;
 4. Compilar y ejecutar la clase principal desde tu IDE favorito (IntelliJ IDEA, Eclipse, NetBeans) o consola.
 
 ---
-
