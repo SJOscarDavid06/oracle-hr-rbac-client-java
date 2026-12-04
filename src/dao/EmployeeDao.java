@@ -17,22 +17,22 @@ import java.util.List;
  */
 public class EmployeeDao {
 
+    // Escenario 1
     public static final String EMPLOYEES_CITY_SQL = """
-            SELECT e.employee_id,
-                   TRIM(e.first_name || ' ' || e.last_name) AS employee,
-                   d.department_name,
-                   l.city
+            SELECT e.first_name || ' ' || e.last_name AS EMPLEADO,
+                   d.department_name AS DEPARTAMENTO,
+                   NVL(l.city, 'Sin ciudad asignada') AS CIUDAD
               FROM HR.EMPLOYEES e
-              LEFT JOIN HR.DEPARTMENTS d ON d.department_id = e.department_id
-              LEFT JOIN HR.LOCATIONS l ON l.location_id = d.location_id
-             ORDER BY e.employee_id""";
+              LEFT JOIN HR.DEPARTMENTS d ON e.department_id = d.department_id
+              LEFT JOIN HR.LOCATIONS l ON d.location_id = l.location_id""";
 
+    // Escenario 3
     public static final String EMPLOYEES_MANAGER_SQL = """
-            SELECT e.employee_id,
-                   TRIM(e.first_name || ' ' || e.last_name) AS employee,
-                   e.job_id,
-                   e.manager_id,
-                   NVL(TRIM(m.first_name || ' ' || m.last_name), '(No manager)') AS manager
+            SELECT e.employee_id AS ID_EMPLEADO,
+                   e.first_name || ' ' || e.last_name AS EMPLEADO,
+                   e.job_id AS PUESTO,
+                   e.manager_id AS ID_JEFE,
+                   NVL(m.first_name || ' ' || m.last_name, 'Sin jefe asignado') AS JEFE
               FROM HR.EMPLOYEES e
               LEFT JOIN HR.EMPLOYEES m ON m.employee_id = e.manager_id
              ORDER BY e.employee_id""";
@@ -49,8 +49,8 @@ public class EmployeeDao {
              WHERE UPPER(email) = UPPER(?)""";
 
     public static final String NEXT_ID_SQL = "SELECT HR.EMPLOYEES_SEQ.NEXTVAL FROM dual";
-
-    public static final String INSERT_SQL = """
+//----Escenario 2 ------
+    public static final String INSERT_SQL = """ 
             INSERT INTO HR.EMPLOYEES (
                 employee_id, first_name, last_name, email, phone_number, hire_date,
                 job_id, salary, commission_pct, manager_id, department_id

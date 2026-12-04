@@ -1,5 +1,7 @@
 package ui;
 
+import db.SqlErrors;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -10,7 +12,7 @@ import java.util.concurrent.ExecutionException;
 
 public class Scenario1EmployeeCityForm implements ScenarioScreen {
 
-    public record EmployeeCityRow(int employeeId, String employeeName, String departmentName, String city) {
+    public record EmployeeCityRow(String employeeName, String departmentName, String city) {
     }
 
     @FunctionalInterface
@@ -18,6 +20,20 @@ public class Scenario1EmployeeCityForm implements ScenarioScreen {
         List<EmployeeCityRow> findEmployeesWithCity() throws Exception;
     }
 
+    // Colores definidos en la guía de diseño (tema_diseño.md)
+    private static final Color BG_CANVAS = Color.decode("#F8FAFC");
+    private static final Color BG_SURFACE = Color.decode("#FFFFFF");
+    private static final Color BG_TABLE_HEADER = Color.decode("#F1F5F9");
+    private static final Color BG_TABLE_ALT = Color.decode("#F8FAFC");
+    private static final Color BORDER_SUBTLE = Color.decode("#E2E8F0");
+    private static final Color COLOR_PRIMARY = Color.decode("#C74634");
+    private static final Color COLOR_PRIMARY_HOVER = Color.decode("#A93828");
+    private static final Color TEXT_PRIMARY = Color.decode("#1E293B");
+    private static final Color TEXT_SECONDARY = Color.decode("#64748B");
+    private static final Color STATUS_SUCCESS_BG = Color.decode("#DCFCE7");
+    private static final Color STATUS_SUCCESS_FG = Color.decode("#166534");
+    private static final Color STATUS_ERROR_BG = Color.decode("#FEE2E2");
+    private static final Color STATUS_ERROR_FG = Color.decode("#991B1B");
 
     /** Texto mostrado en las celdas sin valor. */
     private static final String EMPTY_CELL = "—";
@@ -66,38 +82,82 @@ public class Scenario1EmployeeCityForm implements ScenarioScreen {
     }
 
     /**
-     * Aplica el estilo visual compartido.
+     * Aplica bordes, márgenes internos, cursores y efectos hover acorde a la guía visual.
      */
     private void applyThemeStyling() {
+        // El diseñador toma "&" como marca de atajo y lo quita del texto; por eso se asigna aquí
+        navScenario1Button.setText("Scenario 1: Employees & City");
+        navScenario3Button.setText("Scenario 3: Employees & Manager");
         headerTitleLabel.setText("Scenario 1 — Employees & City");
-        UiTheme.styleShell(headerPanel, sessionBadgePanel, inspectSqlButton, 1,
+
+        queryCardPanel.setBorder(new CompoundBorder(
+                new LineBorder(BORDER_SUBTLE, 1, true),
+                new EmptyBorder(16, 16, 16, 16)
+        ));
+        tableCardPanel.setBorder(new CompoundBorder(
+                new LineBorder(BORDER_SUBTLE, 1, true),
+                new EmptyBorder(16, 16, 16, 16)
+        ));
+        headerPanel.setBorder(new CompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_SUBTLE),
+                new EmptyBorder(12, 20, 12, 20)
+        ));
+        sessionBadgePanel.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        ScenarioScreen.styleNavigationButtons(
                 navScenario1Button, navScenario2Button, navScenario3Button,
-                navScenario4Button, navScenario5Button);
-        UiTheme.accentCard(queryCardPanel);
-        UiTheme.plainCard(tableCardPanel);
-        UiTheme.secondaryButton(clearTableButton);
-        UiTheme.primaryButton(loadEmployeesButton);
+                navScenario4Button, navScenario5Button
+        );
+        ScenarioScreen.styleSecondaryButton(inspectSqlButton, BORDER_SUBTLE);
+        ScenarioScreen.styleSecondaryButton(clearTableButton, BORDER_SUBTLE);
+        ScenarioScreen.stylePrimaryButton(loadEmployeesButton, COLOR_PRIMARY, COLOR_PRIMARY_HOVER);
     }
 
     /**
      * Configura las columnas, el renderizador y el estilo de la tabla de resultados.
      */
     private void initializeEmployeesTable() {
-        String[] columns = {"ID", "Employee", "Department", "City"};
+        String[] columns = {"Employee", "Department", "City"};
 
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
+        };
+        employeesTable.setModel(tableModel);
+        employeesTable.setAutoCreateRowSorter(true);
+        employeesTable.setFillsViewportHeight(true);
+        employeesTable.setShowHorizontalLines(true);
+        employeesTable.setShowVerticalLines(false);
+        employeesTable.setIntercellSpacing(new Dimension(8, 0));
 
+        JTableHeader header = employeesTable.getTableHeader();
+        header.setBackground(BG_TABLE_HEADER);
+        header.setForeground(TEXT_SECONDARY);
+        header.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        header.setReorderingAllowed(false);
+
+        DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer() {
             @Override
-            public Class<?> getColumnClass(int column) {
-                // El ID se ordena como número y no como texto
-                return column == 0 ? Integer.class : String.class;
+            public Component getTableCellRendererComponent(
+                    JTable table, Object value, boolean isSelected,
+                    boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(
+                        table, value == null ? EMPTY_CELL : value, isSelected, hasFocus, row, column);
+
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? BG_SURFACE : BG_TABLE_ALT);
+                    c.setForeground(TEXT_PRIMARY);
+                }
+                setHorizontalAlignment(SwingConstants.LEFT);
+                setBorder(new EmptyBorder(0, 8, 0, 8));
+                return c;
             }
         };
-        UiTheme.styleTable(employeesTable, tableScrollPane, tableModel);
+        employeesTable.setDefaultRenderer(Object.class, cellRenderer);
+
+        tableScrollPane.getViewport().setBackground(BG_SURFACE);
         updateRecordCount(0);
     }
 
@@ -109,7 +169,19 @@ public class Scenario1EmployeeCityForm implements ScenarioScreen {
             setFeedbackMessage("Results cleared.", false, false);
         });
 
-        inspectSqlButton.addActionListener(e -> UiTheme.showSql(rootPanel, 1, sqlPreview));
+        inspectSqlButton.addActionListener(e -> {
+            JTextArea textArea = new JTextArea(sqlPreview);
+            textArea.setFont(new Font("Consolas", Font.PLAIN, 12));
+            textArea.setEditable(false);
+            textArea.setBackground(BG_CANVAS);
+            textArea.setBorder(new EmptyBorder(10, 10, 10, 10));
+            JOptionPane.showMessageDialog(
+                    rootPanel,
+                    new JScrollPane(textArea),
+                    "Scenario 1 — SQL Statement Preview",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        });
     }
 
     /**
@@ -160,7 +232,7 @@ public class Scenario1EmployeeCityForm implements ScenarioScreen {
         tableModel.setRowCount(0);
         for (EmployeeCityRow row : rows) {
             tableModel.addRow(new Object[]{
-                    row.employeeId(), row.employeeName(), row.departmentName(), row.city()
+                    row.employeeName(), row.departmentName(), row.city()
             });
         }
         updateRecordCount(rows.size());

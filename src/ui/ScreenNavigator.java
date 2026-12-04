@@ -1,8 +1,22 @@
 package ui;
 
+import dao.CatalogDao;
+import dao.EmployeeDao;
+import db.Database;
+import db.DatabaseConfig;
+import db.SqlErrors;
+import model.NewEmployee;
+import ui.Scenario1EmployeeCityForm.EmployeeCityRow;
+import ui.Scenario2EmployeeInsertForm.Catalogs;
+
 import javax.swing.*;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
 import java.awt.*;
+import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -18,16 +32,20 @@ import java.util.function.Supplier;
 public class ScreenNavigator {
 
     private final JFrame frame = new JFrame();
+    private final Database database;
+    private final EmployeeDao employeeDao;
+    private final CatalogDao catalogDao;
     private final Map<Integer, Supplier<ScenarioScreen>> factories = new HashMap<>();
     // Cada pantalla se crea una sola vez para conservar sus datos al cambiar de escenario
     private final Map<Integer, ScenarioScreen> screens = new HashMap<>();
 
-    private ScreenNavigator() {
+    private ScreenNavigator(Database database) {
+        this.database = database;
+        this.employeeDao = database == null ? null : new EmployeeDao(database);
+        this.catalogDao = database == null ? null : new CatalogDao(database);
+
         factories.put(1, this::createScenario1);
         factories.put(2, this::createScenario2);
-        factories.put(3, this::createScenario3);
-        factories.put(4, this::createScenario4);
-        factories.put(5, this::createScenario5);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setSize(1200, 760);
@@ -35,66 +53,59 @@ public class ScreenNavigator {
         frame.setLocationRelativeTo(null);
     }
 
-    /*
-     * TODO CONSULTAS: los métodos createScenarioN son el punto donde se conecta cada pantalla
-     * con la base de datos. En los paquetes db y dao ya hay código de apoyo:
-     *
-     *   Database database = Database.connect(url, user, password); // una sola vez, al iniciar
-     *   (url y user salen de DatabaseConfig.load(); la contraseña se debe pedir al usuario)
-     *
-     * Después, en cada método:
-     *   form.setDataProvider(...);                       // de dónde salen los datos
-     *   form.setSqlPreview(...);                         // SQL de "Inspect SQL / Session"
-     *   form.setSessionUser(database.getSessionUser());  // indicador de sesión
-     * Para mensajes de error de Oracle más claros está SqlErrors.describe(error).
-     *
-     * Falta además agregar lib/ojdbc11.jar a las dependencias del módulo en IntelliJ.
-     */
-
     private ScenarioScreen createScenario1() {
         Scenario1EmployeeCityForm form = new Scenario1EmployeeCityForm();
-        // TODO CONSULTAS (Escenario 1): empleados y ciudad donde trabajan.
-        // Disponible: EmployeeDao.employeesWithCity() y EmployeeDao.EMPLOYEES_CITY_SQL
-        // Columnas (mismo orden que EmployeeCityRow): id, empleado, departamento, ciudad
+        form.setSqlPreview(EmployeeDao.EMPLOYEES_CITY_SQL);
+        if (database != null) {
+            form.setSessionUser(database.getSessionUser());
+            form.setDataProvider(() -> toEmployeeCityRows(employeeDao.employeesWithCity()));
+            form.loadEmployees();
+        }
         return form;
     }
 
     private ScenarioScreen createScenario2() {
         Scenario2EmployeeInsertForm form = new Scenario2EmployeeInsertForm();
-        // TODO CONSULTAS (Escenario 2): alta de empleados.
-        // Disponible: CatalogDao.jobs(), departments() y managers() para loadCatalogs();
-        // EmployeeDao.allEmployees() para findAllEmployees() (convertir hire_date a texto,
-        // porque esa columna de la tabla es String y ordenarla fallaría con LocalDate);
-        // EmployeeDao.insert(employee) para insertEmployee(); EmployeeDao.INSERT_SQL.
-        // Después de setDataProvider(...) llamar a form.loadInitialData().
+        form.setSqlPreview(EmployeeDao.INSERT_SQL + "\n\n-- Query table:\n" + EmployeeDao.LIST_SQL);
+        if (database != null) {
+            form.setSessionUser(database.getSessionUser());
+            form.setDataProvider(new Scenario2EmployeeInsertForm.DataProvider() {
+                @Override
+                public Catalogs loadCatalogs() throws Exception {
+                    return new Catalogs(
+                            catalogDao.jobs(),
+                            catalogDao.departments(),
+                            catalogDao.managers()
+                    );
+                }
+
+                @Override
+                public List<Object[]> findAllEmployees() throws Exception {
+                    return employeeDao.allEmployees();
+                }
+
+                @Override
+                public int insertEmployee(NewEmployee employee) throws Exception {
+                    return employeeDao.insert(employee);
+                }
+            });
+            form.loadInitialData();
+        }
         return form;
     }
 
-    private ScenarioScreen createScenario3() {
-        Scenario3EmployeeManagerForm form = new Scenario3EmployeeManagerForm();
-        // TODO CONSULTAS (Escenario 3): empleados y su manager.
-        // Disponible: EmployeeDao.employeesWithManager() y EmployeeDao.EMPLOYEES_MANAGER_SQL
-        // Columnas (mismo orden que EmployeeManagerRow): id, empleado, job_id, manager_id, manager
-        return form;
+    private static List<EmployeeCityRow> toEmployeeCityRows(List<Object[]> rows) {
+        return rows.stream()
+                .map(row -> new EmployeeCityRow(
+                        asText(row[0]),
+                        asText(row[1]),
+                        asText(row[2])
+                ))
+                .toList();
     }
 
-    private ScenarioScreen createScenario4() {
-        Scenario4EmployeeReportForm form = new Scenario4EmployeeReportForm();
-        // TODO CONSULTAS (Escenario 4): reporte de empleados con filtros.
-        // Disponible: CatalogDao.departments(), CatalogDao.cities(),
-        // ReportDao.employeeReport(filter) y ReportDao.employeeReportQuery(filter).sql()
-        // Columnas (mismo orden que EmployeeReportRow):
-        // empleado, departamento, ciudad, manager, salario, antigüedad (Seniority)
-        return form;
-    }
-
-    private ScenarioScreen createScenario5() {
-        Scenario5ManagerAnalyticsForm form = new Scenario5ManagerAnalyticsForm();
-        // TODO CONSULTAS (Escenario 5): agregados por manager.
-        // Disponible: ReportDao.managerReport(filter) y ReportDao.managerReportQuery(filter).sql()
-        // Columnas (mismo orden que ManagerRow):
-        // manager_id, manager, tamaño del equipo, salario promedio, mejor pagado, salario máximo
-        return form;
+    private static String asText(Object value) {
+        return value == null ? null : value.toString();
     }
 
     /** Abre la aplicación en el escenario indicado. */
@@ -106,10 +117,101 @@ public class ScreenNavigator {
                 // Se mantiene el Look and Feel por defecto si falla el del sistema
             }
 
-            ScreenNavigator navigator = new ScreenNavigator();
+            Database database = promptForDatabase(DatabaseConfig.load());
+            ScreenNavigator navigator = new ScreenNavigator(database);
             navigator.show(scenario);
             navigator.frame.setVisible(true);
         });
+    }
+
+    /**
+     * Solicita la contraseña (y permite ajustar URL/usuario) hasta lograr conexión o cancelar.
+     */
+    private static Database promptForDatabase(DatabaseConfig config) {
+        JTextField urlField = new JTextField(config.url(), 28);
+        JTextField userField = new JTextField(config.user(), 28);
+        JPasswordField passwordField = new JPasswordField(28);
+        JLabel errorLabel = new JLabel(" ");
+        errorLabel.setForeground(Color.decode("#991B1B"));
+
+        // Enfoca el campo de contraseña al abrir el diálogo
+        passwordField.addAncestorListener(new AncestorListener() {
+            @Override
+            public void ancestorAdded(AncestorEvent event) {
+                SwingUtilities.invokeLater(passwordField::requestFocusInWindow);
+            }
+
+            @Override
+            public void ancestorRemoved(AncestorEvent event) {
+            }
+
+            @Override
+            public void ancestorMoved(AncestorEvent event) {
+            }
+        });
+
+        JPanel panel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 4, 4, 4);
+        gbc.anchor = GridBagConstraints.WEST;
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        panel.add(new JLabel("JDBC URL:"), gbc);
+        gbc.gridx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(urlField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.fill = GridBagConstraints.NONE;
+        panel.add(new JLabel("User:"), gbc);
+        gbc.gridx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(userField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.fill = GridBagConstraints.NONE;
+        panel.add(new JLabel("Password:"), gbc);
+        gbc.gridx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(passwordField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        panel.add(errorLabel, gbc);
+
+        String[] options = {"Connect", "Cancel"};
+        while (true) {
+            int choice = JOptionPane.showOptionDialog(
+                    null,
+                    panel,
+                    "Oracle HR RBAC — Database Login",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    options,
+                    options[0]
+            );
+            if (choice != 0) {
+                return null;
+            }
+            char[] passwordChars = passwordField.getPassword();
+            try {
+                return Database.connect(
+                        urlField.getText().trim(),
+                        userField.getText().trim(),
+                        new String(passwordChars)
+                );
+            } catch (SQLException e) {
+                errorLabel.setText(SqlErrors.describe(e));
+                passwordField.setText("");
+            } finally {
+                Arrays.fill(passwordChars, '\0');
+            }
+        }
     }
 
     private void show(int scenario) {
