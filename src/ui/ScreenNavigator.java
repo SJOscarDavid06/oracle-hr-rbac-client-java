@@ -2,17 +2,26 @@ package ui;
 
 import dao.CatalogDao;
 import dao.EmployeeDao;
+import dao.ReportDao;
+import dao.Seniority;
 import db.Database;
 import db.DatabaseConfig;
 import db.SqlErrors;
+import model.ManagerFilter;
 import model.NewEmployee;
+import model.Option;
+import model.ReportFilter;
 import ui.Scenario1EmployeeCityForm.EmployeeCityRow;
 import ui.Scenario2EmployeeInsertForm.Catalogs;
+import ui.Scenario3EmployeeManagerForm.EmployeeManagerRow;
+import ui.Scenario4EmployeeReportForm.EmployeeReportRow;
+import ui.Scenario5ManagerAnalyticsForm.ManagerRow;
 
 import javax.swing.*;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
 import java.awt.*;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,6 +44,7 @@ public class ScreenNavigator {
     private final Database database;
     private final EmployeeDao employeeDao;
     private final CatalogDao catalogDao;
+    private final ReportDao reportDao;
     private final Map<Integer, Supplier<ScenarioScreen>> factories = new HashMap<>();
     // Cada pantalla se crea una sola vez para conservar sus datos al cambiar de escenario
     private final Map<Integer, ScenarioScreen> screens = new HashMap<>();
@@ -43,9 +53,13 @@ public class ScreenNavigator {
         this.database = database;
         this.employeeDao = database == null ? null : new EmployeeDao(database);
         this.catalogDao = database == null ? null : new CatalogDao(database);
+        this.reportDao = database == null ? null : new ReportDao(database);
 
         factories.put(1, this::createScenario1);
         factories.put(2, this::createScenario2);
+        factories.put(3, this::createScenario3);
+        factories.put(4, this::createScenario4);
+        factories.put(5, this::createScenario5);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setSize(1200, 760);
@@ -94,6 +108,58 @@ public class ScreenNavigator {
         return form;
     }
 
+    private ScenarioScreen createScenario3() {
+        Scenario3EmployeeManagerForm form = new Scenario3EmployeeManagerForm();
+        form.setSqlPreview(EmployeeDao.EMPLOYEES_MANAGER_SQL);
+        if (database != null) {
+            form.setSessionUser(database.getSessionUser());
+            form.setDataProvider(() -> toEmployeeManagerRows(employeeDao.employeesWithManager()));
+            form.loadEmployees();
+        }
+        return form;
+    }
+
+    private ScenarioScreen createScenario4() {
+        Scenario4EmployeeReportForm form = new Scenario4EmployeeReportForm();
+        ReportDao.Query initialQuery = ReportDao.employeeReportQuery(new ReportFilter(null, null, null, null));
+        form.setSqlPreview(initialQuery.sql());
+        if (database != null) {
+            form.setSessionUser(database.getSessionUser());
+            form.setDataProvider(new Scenario4EmployeeReportForm.DataProvider() {
+                @Override
+                public List<Option<Integer>> findDepartments() throws Exception {
+                    return catalogDao.departments();
+                }
+
+                @Override
+                public List<Option<String>> findCities() throws Exception {
+                    return catalogDao.cities();
+                }
+
+                @Override
+                public List<EmployeeReportRow> findEmployees(ReportFilter filter) throws Exception {
+                    form.setSqlPreview(ReportDao.employeeReportQuery(filter).sql());
+                    return toEmployeeReportRows(reportDao.employeeReport(filter));
+                }
+            });
+        }
+        return form;
+    }
+
+    private ScenarioScreen createScenario5() {
+        Scenario5ManagerAnalyticsForm form = new Scenario5ManagerAnalyticsForm();
+        form.setSqlPreview(ReportDao.managerReportQuery(
+                new ManagerFilter(null, null)).sql());
+        if (database != null) {
+            form.setSessionUser(database.getSessionUser());
+            form.setDataProvider(filter -> {
+                form.setSqlPreview(ReportDao.managerReportQuery(filter).sql());
+                return toManagerRows(reportDao.managerReport(filter));
+            });
+        }
+        return form;
+    }
+
     private static List<EmployeeCityRow> toEmployeeCityRows(List<Object[]> rows) {
         return rows.stream()
                 .map(row -> new EmployeeCityRow(
@@ -106,6 +172,65 @@ public class ScreenNavigator {
 
     private static String asText(Object value) {
         return value == null ? null : value.toString();
+    }
+
+    private static List<EmployeeManagerRow> toEmployeeManagerRows(List<Object[]> rows) {
+        return rows.stream()
+                .map(row -> new EmployeeManagerRow(
+                        asInteger(row[0]),
+                        asText(row[1]),
+                        asText(row[2]),
+                        asNullableInteger(row[3]),
+                        asText(row[4])
+                ))
+                .toList();
+    }
+
+    private static List<EmployeeReportRow> toEmployeeReportRows(List<Object[]> rows) {
+        return rows.stream()
+                .map(row -> new EmployeeReportRow(
+                        asText(row[0]),
+                        asText(row[1]),
+                        asText(row[2]),
+                        asText(row[3]),
+                        asBigDecimal(row[4]),
+                        (Seniority) row[5]
+                ))
+                .toList();
+    }
+
+    private static List<ManagerRow> toManagerRows(List<Object[]> rows) {
+        return rows.stream()
+                .map(row -> new ManagerRow(
+                        asInteger(row[0]),
+                        asText(row[1]),
+                        asInteger(row[2]),
+                        asBigDecimal(row[3]),
+                        asText(row[4]),
+                        asBigDecimal(row[5])
+                ))
+                .toList();
+    }
+
+    private static int asInteger(Object value) {
+        return value instanceof Number number ? number.intValue() : Integer.parseInt(value.toString());
+    }
+
+    private static Integer asNullableInteger(Object value) {
+        return value == null ? null : asInteger(value);
+    }
+
+    private static BigDecimal asBigDecimal(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof BigDecimal decimal) {
+            return decimal;
+        }
+        if (value instanceof Number number) {
+            return new BigDecimal(number.toString());
+        }
+        return new BigDecimal(value.toString());
     }
 
     /** Abre la aplicación en el escenario indicado. */

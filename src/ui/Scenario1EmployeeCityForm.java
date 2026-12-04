@@ -3,10 +3,15 @@ package ui;
 import db.SqlErrors;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import javax.swing.border.CompoundBorder;
+import javax.swing.table.JTableHeader;
 
 //Interfaz gráfica para el Escenario 1: empleados y la ciudad donde trabajan.
 
