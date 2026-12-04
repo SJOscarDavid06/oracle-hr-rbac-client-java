@@ -1,5 +1,11 @@
 package ui;
 
+import db.SqlErrors;
+import model.InputValidator;
+import model.NewEmployee;
+import model.Option;
+import model.ValidationException;
+
 import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
@@ -10,12 +16,35 @@ import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Interfaz gráfica para el Escenario 2: Inserción de nuevos empleados en HR.EMPLOYEES.
  * Compatible con IntelliJ IDEA Swing UI Designer (vinculada a Scenario2EmployeeInsertForm.form).
  */
 public class Scenario2EmployeeInsertForm implements ScenarioScreen {
+
+    public record Catalogs(
+            List<Option<String>> jobs,
+            List<Option<Integer>> departments,
+            List<Option<Integer>> managers) {
+    }
+
+    public interface DataProvider {
+        Catalogs loadCatalogs() throws Exception;
+
+        List<Object[]> findAllEmployees() throws Exception;
+
+        int insertEmployee(NewEmployee employee) throws Exception;
+    }
+
+    private record InitialData(Catalogs catalogs, List<Object[]> employees) {
+    }
+
+    private record SaveResult(int generatedId, List<Object[]> employees, Catalogs catalogs) {
+    }
 
     // Colores definidos en la guía de diseño (tema_diseño.md)
     private static final Color BG_CANVAS = Color.decode("#F8FAFC");
@@ -25,7 +54,6 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
     private static final Color BORDER_SUBTLE = Color.decode("#E2E8F0");
     private static final Color COLOR_PRIMARY = Color.decode("#C74634");
     private static final Color COLOR_PRIMARY_HOVER = Color.decode("#A93828");
-    private static final Color COLOR_SECONDARY = Color.decode("#0284C7");
     private static final Color TEXT_PRIMARY = Color.decode("#1E293B");
     private static final Color TEXT_SECONDARY = Color.decode("#64748B");
     private static final Color STATUS_SUCCESS_BG = Color.decode("#DCFCE7");
@@ -33,8 +61,16 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
     private static final Color STATUS_ERROR_BG = Color.decode("#FEE2E2");
     private static final Color STATUS_ERROR_FG = Color.decode("#991B1B");
 
+    /** Texto mostrado en las celdas sin valor. */
+    private static final String EMPTY_CELL = "—";
+    private static final String AUTO_ID_PLACEHOLDER = "Auto (EMPLOYEES_SEQ)";
+    private static final String DEFAULT_HIRE_DATE = "2026-12-01";
+
     // Opción explícita para valores nulos en departamento y manager
     public static final String UNASSIGNED_OPTION = "-- Unassigned (NULL) --";
+    public static final Option<String> SELECT_JOB_OPTION = new Option<>(null, "-- Select Job --");
+    public static final Option<Integer> UNASSIGNED_DEPT_OPTION = new Option<>(null, UNASSIGNED_OPTION);
+    public static final Option<Integer> UNASSIGNED_MANAGER_OPTION = new Option<>(null, UNASSIGNED_OPTION);
 
     // Componentes vinculados con IntelliJ IDEA Swing UI Designer
     private JPanel rootPanel;
@@ -72,15 +108,15 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
     private JLabel hireDateLabel;
     private JTextField hireDateField;
     private JLabel jobIdLabel;
-    private JComboBox<String> jobComboBox;
+    private JComboBox<Option<String>> jobComboBox;
     private JLabel salaryLabel;
     private JTextField salaryField;
     private JLabel commissionPctLabel;
     private JTextField commissionPctField;
     private JLabel departmentIdLabel;
-    private JComboBox<String> departmentComboBox;
+    private JComboBox<Option<Integer>> departmentComboBox;
     private JLabel managerIdLabel;
-    private JComboBox<String> managerComboBox;
+    private JComboBox<Option<Integer>> managerComboBox;
 
     private JPanel formActionsPanel;
     private JLabel feedbackBannerLabel;
@@ -94,6 +130,8 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
     private JTable employeesTable;
 
     private DefaultTableModel tableModel;
+    private DataProvider dataProvider;
+    private String sqlPreview = "-- The query for this scenario has not been implemented yet.";
 
     /**
      * Inicializa el estilo visual y la configuración base de los componentes de la interfaz.
@@ -112,6 +150,7 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
         // El diseñador toma "&" como marca de atajo y lo quita del texto; por eso se asigna aquí
         navScenario1Button.setText("Scenario 1: Employees & City");
         navScenario3Button.setText("Scenario 3: Employees & Manager");
+        headerTitleLabel.setText("Scenario 2 — Employee Registration");
 
         // Bordes y espaciado de tarjetas
         formCardPanel.setBorder(new CompoundBorder(
@@ -142,6 +181,12 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
                     new EmptyBorder(4, 8, 4, 8)
             ));
         }
+
+        // El ID se asigna automáticamente desde HR.EMPLOYEES_SEQ al guardar
+        employeeIdField.setEditable(false);
+        employeeIdField.setBackground(BG_CANVAS);
+        employeeIdField.setForeground(TEXT_SECONDARY);
+        employeeIdField.setText(AUTO_ID_PLACEHOLDER);
 
         // Estilo uniforme para listas desplegables
         JComboBox<?>[] comboBoxes = {jobComboBox, departmentComboBox, managerComboBox};
@@ -175,41 +220,36 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
     }
 
     /**
-     * Carga las opciones iniciales de los selectores de puesto, departamento y manager.
+     * Carga las opciones base en los selectores de puesto, departamento y manager.
      */
     private void initializeComboBoxes() {
-        jobComboBox.setModel(new DefaultComboBoxModel<>(new String[]{
-                "-- Select Job --",
-                "IT_PROG - Programmer",
-                "SA_REP - Sales Representative",
-                "ST_CLERK - Stock Clerk",
-                "AD_ASST - Administration Assistant",
-                "FI_ACCOUNT - Accountant",
-                "HR_REP - Human Resources Representative"
-        }));
+        applyCatalogs(new Catalogs(List.of(), List.of(), List.of()));
+    }
 
-        // Departamento y Manager permiten quedar sin asignar (NULL) al momento del alta
-        departmentComboBox.setModel(new DefaultComboBoxModel<>(new String[]{
-                UNASSIGNED_OPTION,
-                "10 - Administration",
-                "20 - Marketing",
-                "30 - Purchasing",
-                "50 - Shipping",
-                "60 - IT",
-                "80 - Sales",
-                "90 - Executive",
-                "100 - Finance"
-        }));
+    private void applyCatalogs(Catalogs catalogs) {
+        if (catalogs == null) {
+            return;
+        }
+        DefaultComboBoxModel<Option<String>> jobModel = new DefaultComboBoxModel<>();
+        jobModel.addElement(SELECT_JOB_OPTION);
+        if (catalogs.jobs() != null) {
+            catalogs.jobs().forEach(jobModel::addElement);
+        }
+        jobComboBox.setModel(jobModel);
 
-        managerComboBox.setModel(new DefaultComboBoxModel<>(new String[]{
-                UNASSIGNED_OPTION,
-                "100 - Steven King",
-                "101 - Neena Kochhar",
-                "102 - Lex De Haan",
-                "103 - Alexander Hunold",
-                "108 - Nancy Greenberg",
-                "120 - Matthew Weiss"
-        }));
+        DefaultComboBoxModel<Option<Integer>> deptModel = new DefaultComboBoxModel<>();
+        deptModel.addElement(UNASSIGNED_DEPT_OPTION);
+        if (catalogs.departments() != null) {
+            catalogs.departments().forEach(deptModel::addElement);
+        }
+        departmentComboBox.setModel(deptModel);
+
+        DefaultComboBoxModel<Option<Integer>> managerModel = new DefaultComboBoxModel<>();
+        managerModel.addElement(UNASSIGNED_MANAGER_OPTION);
+        if (catalogs.managers() != null) {
+            catalogs.managers().forEach(managerModel::addElement);
+        }
+        managerComboBox.setModel(managerModel);
     }
 
     /**
@@ -225,31 +265,38 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                // La tabla es únicamente de lectura visual
                 return false;
+            }
+
+            @Override
+            public Class<?> getColumnClass(int column) {
+                return switch (column) {
+                    case 0, 9, 10 -> Integer.class;
+                    case 7, 8 -> BigDecimal.class;
+                    default -> String.class;
+                };
             }
         };
         employeesTable.setModel(tableModel);
+        employeesTable.setAutoCreateRowSorter(true);
         employeesTable.setFillsViewportHeight(true);
         employeesTable.setShowHorizontalLines(true);
         employeesTable.setShowVerticalLines(false);
         employeesTable.setIntercellSpacing(new Dimension(8, 0));
 
-        // Estilo del encabezado de tabla
         JTableHeader header = employeesTable.getTableHeader();
         header.setBackground(BG_TABLE_HEADER);
         header.setForeground(TEXT_SECONDARY);
         header.setFont(new Font("Segoe UI", Font.BOLD, 12));
         header.setReorderingAllowed(false);
 
-        // Renderizador para filas alternadas y alineación numérica a la derecha
         DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
                     JTable table, Object value, boolean isSelected,
                     boolean hasFocus, int row, int column) {
                 Component c = super.getTableCellRendererComponent(
-                        table, value, isSelected, hasFocus, row, column);
+                        table, value == null ? EMPTY_CELL : value, isSelected, hasFocus, row, column);
 
                 if (!isSelected) {
                     c.setBackground(row % 2 == 0 ? BG_SURFACE : BG_TABLE_ALT);
@@ -257,38 +304,28 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
                 }
 
                 // Alinear columnas numéricas y monetarias a la derecha (ID, Salary, Comm. %, Manager ID, Dept. ID)
-                if (column == 0 || column == 7 || column == 8 || column == 9 || column == 10) {
-                    setHorizontalAlignment(SwingConstants.RIGHT);
-                } else {
-                    setHorizontalAlignment(SwingConstants.LEFT);
-                }
+                boolean numericColumn = column == 0 || column == 7 || column == 8 || column == 9 || column == 10;
+                setHorizontalAlignment(numericColumn ? SwingConstants.RIGHT : SwingConstants.LEFT);
                 setBorder(new EmptyBorder(0, 8, 0, 8));
                 return c;
             }
         };
-
-        for (int i = 0; i < employeesTable.getColumnCount(); i++) {
-            employeesTable.getColumnModel().getColumn(i).setCellRenderer(cellRenderer);
-        }
+        employeesTable.setDefaultRenderer(Object.class, cellRenderer);
+        employeesTable.setDefaultRenderer(Integer.class, cellRenderer);
+        employeesTable.setDefaultRenderer(Number.class, cellRenderer);
 
         tableScrollPane.getViewport().setBackground(BG_SURFACE);
         updateRecordCount(0);
     }
 
     /**
-     * Registra acciones básicas de interfaz (limpieza del formulario y vista previa de SQL).
+     * Registra acciones de interfaz (guardado, limpieza del formulario y vista previa de SQL).
      */
     private void registerUiActions() {
+        saveEmployeeButton.addActionListener(e -> saveEmployee());
         clearFormButton.addActionListener(e -> clearForm());
 
         inspectSqlButton.addActionListener(e -> {
-            String sqlPreview = """
-                    INSERT INTO hr.employees (
-                        employee_id, first_name, last_name, email,
-                        phone_number, hire_date, job_id, salary,
-                        commission_pct, manager_id, department_id
-                    ) VALUES (?, ?, ?, ?, ?, TO_DATE(?, 'YYYY-MM-DD'), ?, ?, ?, ?, ?)
-                    """;
             JTextArea textArea = new JTextArea(sqlPreview);
             textArea.setFont(new Font("Consolas", Font.PLAIN, 12));
             textArea.setEditable(false);
@@ -304,20 +341,160 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
     }
 
     /**
+     * Carga en segundo plano los catálogos de selección y el listado actual de empleados.
+     */
+    public void loadInitialData() {
+        if (dataProvider == null) {
+            setFeedbackMessage("Data access for this scenario is not connected yet.", false, true);
+            return;
+        }
+        DataProvider provider = dataProvider;
+        setLoading(true);
+        setFeedbackMessage("Loading catalogs and employees...", false, false);
+
+        new SwingWorker<InitialData, Void>() {
+            @Override
+            protected InitialData doInBackground() throws Exception {
+                return new InitialData(provider.loadCatalogs(), provider.findAllEmployees());
+            }
+
+            @Override
+            protected void done() {
+                setLoading(false);
+                try {
+                    InitialData data = get();
+                    applyCatalogs(data.catalogs());
+                    setRows(data.employees());
+                    setFeedbackMessage("Ready to register a new employee.", false, false);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    setRows(List.of());
+                    setFeedbackMessage("Could not load data: " + SqlErrors.describe(e.getCause()), false, true);
+                }
+            }
+        }.execute();
+    }
+
+    /**
+     * Valida el formulario y registra al nuevo empleado en segundo plano.
+     */
+    public void saveEmployee() {
+        if (dataProvider == null) {
+            setFeedbackMessage("Data access for this scenario is not connected yet.", false, true);
+            return;
+        }
+
+        Option<String> selectedJob = selectedOption(jobComboBox);
+        Option<Integer> selectedDept = selectedOption(departmentComboBox);
+        Option<Integer> selectedManager = selectedOption(managerComboBox);
+
+        NewEmployee newEmployee;
+        try {
+            newEmployee = InputValidator.newEmployee(
+                    firstNameField.getText(),
+                    lastNameField.getText(),
+                    emailField.getText(),
+                    phoneNumberField.getText(),
+                    hireDateField.getText(),
+                    selectedJob == null ? null : selectedJob.id(),
+                    salaryField.getText(),
+                    commissionPctField.getText(),
+                    selectedManager == null ? null : selectedManager.id(),
+                    selectedDept == null ? null : selectedDept.id()
+            );
+        } catch (ValidationException ex) {
+            setFeedbackMessage(ex.getMessage(), false, true);
+            return;
+        }
+
+        DataProvider provider = dataProvider;
+        setLoading(true);
+        setFeedbackMessage("Saving employee...", false, false);
+
+        new SwingWorker<SaveResult, Void>() {
+            @Override
+            protected SaveResult doInBackground() throws Exception {
+                int generatedId = provider.insertEmployee(newEmployee);
+                return new SaveResult(generatedId, provider.findAllEmployees(), provider.loadCatalogs());
+            }
+
+            @Override
+            protected void done() {
+                setLoading(false);
+                try {
+                    SaveResult result = get();
+                    applyCatalogs(result.catalogs());
+                    setRows(result.employees());
+                    clearForm();
+                    employeeIdField.setText(String.valueOf(result.generatedId()));
+                    setFeedbackMessage("Employee saved with ID " + result.generatedId() + ".", true, false);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    Throwable cause = e.getCause();
+                    String detail = cause instanceof ValidationException
+                            ? cause.getMessage()
+                            : SqlErrors.describe(cause);
+                    setFeedbackMessage("Could not save employee: " + detail, false, true);
+                }
+            }
+        }.execute();
+    }
+
+    private static <T> Option<T> selectedOption(JComboBox<Option<T>> comboBox) {
+        int index = comboBox.getSelectedIndex();
+        return index >= 0 ? comboBox.getItemAt(index) : null;
+    }
+
+    private void setLoading(boolean loading) {
+        saveEmployeeButton.setEnabled(!loading);
+        clearFormButton.setEnabled(!loading);
+        rootPanel.setCursor(Cursor.getPredefinedCursor(loading ? Cursor.WAIT_CURSOR : Cursor.DEFAULT_CURSOR));
+    }
+
+    /**
+     * Reemplaza el contenido de la tabla.
+     */
+    public void setRows(List<Object[]> rows) {
+        tableModel.setRowCount(0);
+        for (Object[] row : rows) {
+            tableModel.addRow(row);
+        }
+        updateRecordCount(rows.size());
+    }
+
+    public void setDataProvider(DataProvider dataProvider) {
+        this.dataProvider = dataProvider;
+    }
+
+    /** Consulta que se muestra con el botón "Inspect SQL / Session". */
+    public void setSqlPreview(String sqlPreview) {
+        this.sqlPreview = sqlPreview;
+    }
+
+    /** Usuario obtenido con SELECT USER FROM dual. */
+    public void setSessionUser(String user) {
+        sessionUserLabel.setText("● USER: " + user);
+    }
+
+    /**
      * Limpia todos los campos del formulario y restablece los selectores opcionales a NULL.
      */
     public void clearForm() {
-        employeeIdField.setText("");
+        employeeIdField.setText(AUTO_ID_PLACEHOLDER);
         firstNameField.setText("");
         lastNameField.setText("");
         emailField.setText("");
         phoneNumberField.setText("");
-        hireDateField.setText("2026-12-01");
-        jobComboBox.setSelectedIndex(0);
+        hireDateField.setText(DEFAULT_HIRE_DATE);
+        if (jobComboBox.getItemCount() > 0) {
+            jobComboBox.setSelectedIndex(0);
+        }
         salaryField.setText("");
         commissionPctField.setText("");
-        departmentComboBox.setSelectedItem(UNASSIGNED_OPTION);
-        managerComboBox.setSelectedItem(UNASSIGNED_OPTION);
+        departmentComboBox.setSelectedItem(UNASSIGNED_DEPT_OPTION);
+        managerComboBox.setSelectedItem(UNASSIGNED_MANAGER_OPTION);
         setFeedbackMessage("Form cleared. Ready for new entry.", false, false);
     }
 
@@ -326,27 +503,17 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
      */
     public void setFeedbackMessage(String message, boolean isSuccess, boolean isError) {
         feedbackBannerLabel.setText(message);
-        if (isSuccess) {
-            feedbackBannerLabel.setOpaque(true);
-            feedbackBannerLabel.setBackground(STATUS_SUCCESS_BG);
-            feedbackBannerLabel.setForeground(STATUS_SUCCESS_FG);
-            feedbackBannerLabel.setBorder(new EmptyBorder(4, 8, 4, 8));
-        } else if (isError) {
-            feedbackBannerLabel.setOpaque(true);
-            feedbackBannerLabel.setBackground(STATUS_ERROR_BG);
-            feedbackBannerLabel.setForeground(STATUS_ERROR_FG);
-            feedbackBannerLabel.setBorder(new EmptyBorder(4, 8, 4, 8));
-        } else {
-            feedbackBannerLabel.setOpaque(false);
-            feedbackBannerLabel.setForeground(TEXT_SECONDARY);
-            feedbackBannerLabel.setBorder(null);
-        }
+        feedbackBannerLabel.setToolTipText(isError ? message : null);
+        boolean highlighted = isSuccess || isError;
+        feedbackBannerLabel.setOpaque(highlighted);
+        feedbackBannerLabel.setBackground(isError ? STATUS_ERROR_BG : STATUS_SUCCESS_BG);
+        feedbackBannerLabel.setForeground(
+                isError ? STATUS_ERROR_FG : isSuccess ? STATUS_SUCCESS_FG : TEXT_SECONDARY);
+        feedbackBannerLabel.setBorder(highlighted ? new EmptyBorder(4, 8, 4, 8) : null);
+        feedbackBannerLabel.repaint();
     }
 
-    /**
-     * Actualiza el contador de registros mostrado encima de la tabla.
-     */
-    public void updateRecordCount(int count) {
+    private void updateRecordCount(int count) {
         recordCountLabel.setText(count == 1 ? "1 record" : count + " records");
     }
 
@@ -361,22 +528,6 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
                 navScenario1Button, navScenario2Button, navScenario3Button,
                 navScenario4Button, navScenario5Button
         };
-    }
-
-    public JButton getSaveEmployeeButton() {
-        return saveEmployeeButton;
-    }
-
-    public JButton getClearFormButton() {
-        return clearFormButton;
-    }
-
-    public JTable getEmployeesTable() {
-        return employeesTable;
-    }
-
-    public DefaultTableModel getTableModel() {
-        return tableModel;
     }
 
     /**
