@@ -87,16 +87,14 @@ public class Scenario5ManagerAnalyticsForm implements ScenarioScreen {
     }
 
     private void applyThemeStyling() {
-        // El diseñador toma "&" como marca de atajo y lo quita del texto; por eso se asigna aquí
-        navScenario1Button.setText("Scenario 1: Employees & City");
-        navScenario3Button.setText("Scenario 3: Employees & Manager");
-
-        UiTheme.styleLayout(headerPanel, sessionBadgePanel, queryCardPanel, tableCardPanel);
+        UiTheme.styleShell(headerPanel, sessionBadgePanel, inspectSqlButton, 5,
+                navScenario1Button, navScenario2Button, navScenario3Button,
+                navScenario4Button, navScenario5Button);
+        UiTheme.accentCard(queryCardPanel);
+        UiTheme.plainCard(tableCardPanel);
+        UiTheme.secondaryButton(clearTableButton);
+        UiTheme.primaryButton(applyFiltersButton);
         UiTheme.styleTextFields(minEmployeesField, minAverageSalaryField);
-        UiTheme.handCursor(navScenario1Button, navScenario2Button, navScenario3Button,
-                navScenario4Button, navScenario5Button,
-                inspectSqlButton, clearTableButton, applyFiltersButton);
-        UiTheme.primaryHover(applyFiltersButton);
     }
 
     private void initializeTable() {

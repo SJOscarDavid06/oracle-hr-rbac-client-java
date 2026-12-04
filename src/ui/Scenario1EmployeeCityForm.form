@@ -1,309 +1,321 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="ui.Scenario1EmployeeCityForm">
-  <grid id="27dc6" binding="rootPanel" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
-    <margin top="0" left="0" bottom="0" right="0"/>
+  <grid id="27dc6" binding="rootPanel" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+    <margin top="0" left="0" bottom="0" right="0" />
     <constraints>
-      <xy x="20" y="20" width="1200" height="760"/>
+      <xy x="20" y="20" width="1200" height="760" />
     </constraints>
     <properties>
-      <background color="-460036"/>
-      <preferredSize width="1200" height="760"/>
+      <background color="-724500" />
+      <preferredSize width="1200" height="760" />
     </properties>
-    <border type="none"/>
+    <border type="none" />
     <children>
-      <grid id="a1001" binding="sidebarPanel" layout-manager="GridLayoutManager" row-count="9" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="8">
-        <margin top="20" left="16" bottom="20" right="16"/>
+      <grid id="a1001" binding="sidebarPanel" layout-manager="GridLayoutManager" row-count="2" column-count="4" same-size-horizontally="false" same-size-vertically="false" hgap="12" vgap="12">
+        <margin top="14" left="24" bottom="0" right="24" />
         <constraints>
-          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="0" anchor="0" fill="3" indent="0" use-parent-layout="false">
-            <minimum-size width="220" height="-1"/>
-            <preferred-size width="220" height="-1"/>
-            <maximum-size width="220" height="-1"/>
-          </grid>
+          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+            </grid>
         </constraints>
         <properties>
-          <background color="-15788246"/>
+          <background color="-15511990" />
         </properties>
-        <border type="none"/>
+        <border type="none" />
         <children>
           <component id="a1002" class="javax.swing.JLabel" binding="appTitleLabel">
             <constraints>
-              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false" />
             </constraints>
             <properties>
-              <font name="Segoe UI" size="18" style="1"/>
-              <foreground color="-460036"/>
-              <text value="HR Manager"/>
+              <font name="Segoe UI" size="18" style="1" />
+              <foreground color="-1" />
+              <text value="HR Manager" />
             </properties>
           </component>
           <component id="a1003" class="javax.swing.JLabel" binding="appSubtitleLabel">
             <constraints>
-              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false" />
             </constraints>
             <properties>
-              <font name="Segoe UI" size="12" style="0"/>
-              <foreground color="-10190981"/>
-              <text value="Oracle • JDBC • RBAC"/>
+              <font name="Segoe UI" size="12" style="0" />
+              <foreground color="-10556716" />
+              <text value="Oracle • JDBC • RBAC" />
             </properties>
           </component>
-          <component id="a1004" class="javax.swing.JButton" binding="navScenario1Button">
+          <hspacer id="n7002">
             <constraints>
-              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="36"/>
-              </grid>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false" />
             </constraints>
-            <properties>
-              <background color="-3717580"/>
-              <borderPainted value="false"/>
-              <focusPainted value="false"/>
-              <font name="Segoe UI" size="13" style="1"/>
-              <foreground color="-460036"/>
-              <horizontalAlignment value="2"/>
-              <text value="Scenario 1: Employees &amp; City"/>
-            </properties>
-          </component>
-          <component id="a1005" class="javax.swing.JButton" binding="navScenario2Button">
-            <constraints>
-              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="36"/>
-              </grid>
-            </constraints>
-            <properties>
-              <background color="-14799557"/>
-              <borderPainted value="false"/>
-              <focusPainted value="false"/>
-              <font name="Segoe UI" size="13" style="0"/>
-              <foreground color="-460036"/>
-              <horizontalAlignment value="2"/>
-              <text value="Scenario 2: Insert Employee"/>
-            </properties>
-          </component>
-          <component id="a1006" class="javax.swing.JButton" binding="navScenario3Button">
-            <constraints>
-              <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="36"/>
-              </grid>
-            </constraints>
-            <properties>
-              <background color="-14799557"/>
-              <borderPainted value="false"/>
-              <focusPainted value="false"/>
-              <font name="Segoe UI" size="13" style="0"/>
-              <foreground color="-460036"/>
-              <horizontalAlignment value="2"/>
-              <text value="Scenario 3: Employees &amp; Manager"/>
-            </properties>
-          </component>
-          <component id="a1007" class="javax.swing.JButton" binding="navScenario4Button">
-            <constraints>
-              <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="36"/>
-              </grid>
-            </constraints>
-            <properties>
-              <background color="-14799557"/>
-              <borderPainted value="false"/>
-              <focusPainted value="false"/>
-              <font name="Segoe UI" size="13" style="0"/>
-              <foreground color="-460036"/>
-              <horizontalAlignment value="2"/>
-              <text value="Scenario 4: Dynamic Report"/>
-            </properties>
-          </component>
-          <component id="a1008" class="javax.swing.JButton" binding="navScenario5Button">
-            <constraints>
-              <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="36"/>
-              </grid>
-            </constraints>
-            <properties>
-              <background color="-14799557"/>
-              <borderPainted value="false"/>
-              <focusPainted value="false"/>
-              <font name="Segoe UI" size="13" style="0"/>
-              <foreground color="-460036"/>
-              <horizontalAlignment value="2"/>
-              <text value="Scenario 5: Manager Analytics"/>
-            </properties>
-          </component>
-          <vspacer id="a1009">
-            <constraints>
-              <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
-            </constraints>
-          </vspacer>
+          </hspacer>
           <grid id="a1010" binding="sessionBadgePanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-            <margin top="8" left="10" bottom="8" right="10"/>
+            <margin top="2" left="6" bottom="2" right="6" />
             <constraints>
-              <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+              <grid row="0" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false" />
             </constraints>
             <properties>
-              <background color="-2294553"/>
+              <background color="-15778502" />
             </properties>
-            <border type="none"/>
+            <border type="none" />
             <children>
               <component id="a1011" class="javax.swing.JLabel" binding="sessionUserLabel">
                 <constraints>
-                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false" />
                 </constraints>
                 <properties>
-                  <font name="Segoe UI" size="12" style="1"/>
-                  <foreground color="-15309516"/>
-                  <text value="● USER: (not connected)"/>
+                  <font name="Segoe UI" size="12" style="1" />
+                  <foreground color="-6687004" />
+                  <text value="● USER: (not connected)" />
                 </properties>
               </component>
+            </children>
+          </grid>
+          <grid id="n7000" layout-manager="GridLayoutManager" row-count="1" column-count="6" same-size-horizontally="false" same-size-vertically="false" hgap="4" vgap="0">
+            <margin top="0" left="0" bottom="0" right="0" />
+            <constraints>
+              <grid row="1" column="0" row-span="1" col-span="4" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false" />
+            </constraints>
+            <properties>
+              <background color="-15511990" />
+            </properties>
+            <border type="none" />
+            <children>
+              <component id="a1004" class="javax.swing.JButton" binding="navScenario1Button">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="-1" height="36" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <background color="-724500" />
+                  <borderPainted value="false" />
+                  <focusPainted value="false" />
+                  <font name="Segoe UI" size="13" style="1" />
+                  <foreground color="-15511990" />
+                  <horizontalAlignment value="0" />
+                  <text value="Scenario 1: Employees &amp; City" />
+                </properties>
+              </component>
+              <component id="a1005" class="javax.swing.JButton" binding="navScenario2Button">
+                <constraints>
+                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="-1" height="36" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <background color="-15511990" />
+                  <borderPainted value="false" />
+                  <focusPainted value="false" />
+                  <font name="Segoe UI" size="13" style="0" />
+                  <foreground color="-3343375" />
+                  <horizontalAlignment value="0" />
+                  <text value="Scenario 2: Insert Employee" />
+                </properties>
+              </component>
+              <component id="a1006" class="javax.swing.JButton" binding="navScenario3Button">
+                <constraints>
+                  <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="-1" height="36" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <background color="-15511990" />
+                  <borderPainted value="false" />
+                  <focusPainted value="false" />
+                  <font name="Segoe UI" size="13" style="0" />
+                  <foreground color="-3343375" />
+                  <horizontalAlignment value="0" />
+                  <text value="Scenario 3: Employees &amp; Manager" />
+                </properties>
+              </component>
+              <component id="a1007" class="javax.swing.JButton" binding="navScenario4Button">
+                <constraints>
+                  <grid row="0" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="-1" height="36" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <background color="-15511990" />
+                  <borderPainted value="false" />
+                  <focusPainted value="false" />
+                  <font name="Segoe UI" size="13" style="0" />
+                  <foreground color="-3343375" />
+                  <horizontalAlignment value="0" />
+                  <text value="Scenario 4: Dynamic Report" />
+                </properties>
+              </component>
+              <component id="a1008" class="javax.swing.JButton" binding="navScenario5Button">
+                <constraints>
+                  <grid row="0" column="4" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="-1" height="36" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <background color="-15511990" />
+                  <borderPainted value="false" />
+                  <focusPainted value="false" />
+                  <font name="Segoe UI" size="13" style="0" />
+                  <foreground color="-3343375" />
+                  <horizontalAlignment value="0" />
+                  <text value="Scenario 5: Manager Analytics" />
+                </properties>
+              </component>
+              <hspacer id="n7001">
+                <constraints>
+                  <grid row="0" column="5" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false" />
+                </constraints>
+              </hspacer>
             </children>
           </grid>
         </children>
       </grid>
       <grid id="b2001" binding="mainAreaPanel" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
-        <margin top="0" left="0" bottom="0" right="0"/>
+        <margin top="0" left="0" bottom="0" right="0" />
         <constraints>
-          <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false" />
         </constraints>
         <properties>
-          <background color="-460036"/>
+          <background color="-724500" />
         </properties>
-        <border type="none"/>
+        <border type="none" />
         <children>
           <grid id="b2002" binding="headerPanel" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="12" vgap="0">
-            <margin top="12" left="20" bottom="12" right="20"/>
+            <margin top="14" left="24" bottom="0" right="24" />
             <constraints>
               <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <minimum-size width="-1" height="56"/>
-                <preferred-size width="-1" height="56"/>
+                <minimum-size width="-1" height="56" />
+                <preferred-size width="-1" height="56" />
               </grid>
             </constraints>
             <properties>
-              <background color="-1"/>
+              <background color="-724500" />
             </properties>
-            <border type="line">
-              <color color="-1906464"/>
-            </border>
+            <border type="none">
+              </border>
             <children>
               <component id="b2003" class="javax.swing.JLabel" binding="headerTitleLabel">
                 <constraints>
-                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false" />
                 </constraints>
                 <properties>
-                  <font name="Segoe UI" size="18" style="1"/>
-                  <foreground color="-14799557"/>
-                  <text value="Scenario 1 — Employees &amp; City"/>
+                  <font name="Segoe UI" size="22" style="1" />
+                  <foreground color="-14080732" />
+                  <text value="Scenario 1 — Employees &amp; City" />
                 </properties>
               </component>
               <hspacer id="b2004">
                 <constraints>
-                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false" />
                 </constraints>
               </hspacer>
               <component id="b2005" class="javax.swing.JButton" binding="inspectSqlButton">
                 <constraints>
                   <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false">
-                    <preferred-size width="-1" height="32"/>
+                    <preferred-size width="-1" height="32" />
                   </grid>
                 </constraints>
                 <properties>
-                  <background color="-920071"/>
-                  <focusPainted value="false"/>
-                  <font name="Segoe UI" size="12" style="1"/>
-                  <foreground color="-16612153"/>
-                  <text value="Inspect SQL / Session"/>
+                  <background color="-1" />
+                  <focusPainted value="false" />
+                  <font name="Segoe UI" size="12" style="1" />
+                  <foreground color="-15763858" />
+                  <text value="Inspect SQL / Session" />
                 </properties>
               </component>
             </children>
           </grid>
-          <grid id="c3001" binding="contentPanel" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="16">
-            <margin top="20" left="20" bottom="20" right="20"/>
+          <grid id="c3001" binding="contentPanel" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="14">
+            <margin top="12" left="24" bottom="20" right="24" />
             <constraints>
-              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false" />
             </constraints>
             <properties>
-              <background color="-460036"/>
+              <background color="-724500" />
             </properties>
-            <border type="none"/>
+            <border type="none" />
             <children>
               <grid id="e1001" binding="queryCardPanel" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="12" vgap="10">
-                <margin top="16" left="16" bottom="16" right="16"/>
+                <margin top="0" left="0" bottom="0" right="0" />
                 <constraints>
-                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false" />
                 </constraints>
                 <properties>
-                  <background color="-1"/>
+                  <background color="-1" />
                 </properties>
-                <border type="line">
-                  <color color="-1906464"/>
-                </border>
+                <border type="none">
+                  </border>
                 <children>
                   <component id="e1002" class="javax.swing.JLabel" binding="querySectionTitleLabel">
                     <constraints>
-                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false" />
                     </constraints>
                     <properties>
-                      <font name="Segoe UI" size="16" style="1"/>
-                      <foreground color="-14799557"/>
-                      <text value="Employees and Work City"/>
+                      <font name="Segoe UI" size="16" style="1" />
+                      <foreground color="-14080732" />
+                      <text value="Employees and Work City" />
                     </properties>
                   </component>
                   <component id="e1003" class="javax.swing.JLabel" binding="querySubtitleLabel">
                     <constraints>
-                      <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                      <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false" />
                     </constraints>
                     <properties>
-                      <font name="Segoe UI" size="12" style="0"/>
-                      <foreground color="-10190981"/>
-                      <text value="Each employee with the department and city where they work. Employees without a department are listed too."/>
+                      <font name="Segoe UI" size="12" style="0" />
+                      <foreground color="-8883860" />
+                      <text value="Each employee with the department and city where they work. Employees without a department are listed too." />
                     </properties>
                   </component>
                   <grid id="e1004" binding="queryActionsPanel" layout-manager="GridLayoutManager" row-count="1" column-count="4" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="0">
-                    <margin top="6" left="0" bottom="0" right="0"/>
+                    <margin top="6" left="0" bottom="0" right="0" />
                     <constraints>
-                      <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                      <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false" />
                     </constraints>
                     <properties>
-                      <background color="-1"/>
+                      <background color="-1" />
                     </properties>
-                    <border type="none"/>
+                    <border type="none" />
                     <children>
                       <component id="e1005" class="javax.swing.JLabel" binding="feedbackBannerLabel">
                         <constraints>
-                          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false" />
                         </constraints>
                         <properties>
-                          <font name="Segoe UI" size="12" style="1"/>
-                          <foreground color="-10190981"/>
-                          <text value="Ready to load employees."/>
+                          <font name="Segoe UI" size="12" style="1" />
+                          <foreground color="-8883860" />
+                          <text value="Ready to load employees." />
                         </properties>
                       </component>
                       <hspacer id="e1006">
                         <constraints>
-                          <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false" />
                         </constraints>
                       </hspacer>
                       <component id="e1007" class="javax.swing.JButton" binding="clearTableButton">
                         <constraints>
                           <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false">
-                            <preferred-size width="110" height="36"/>
+                            <preferred-size width="110" height="36" />
                           </grid>
                         </constraints>
                         <properties>
-                          <background color="-920071"/>
-                          <focusPainted value="false"/>
-                          <font name="Segoe UI" size="13" style="1"/>
-                          <foreground color="-14799557"/>
-                          <text value="Clear"/>
+                          <background color="-1" />
+                          <focusPainted value="false" />
+                          <font name="Segoe UI" size="13" style="1" />
+                          <foreground color="-14080732" />
+                          <text value="Clear" />
                         </properties>
                       </component>
                       <component id="e1008" class="javax.swing.JButton" binding="loadEmployeesButton">
                         <constraints>
                           <grid row="0" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false">
-                            <preferred-size width="150" height="36"/>
+                            <preferred-size width="150" height="36" />
                           </grid>
                         </constraints>
                         <properties>
-                          <background color="-3717580"/>
-                          <borderPainted value="false"/>
-                          <focusPainted value="false"/>
-                          <font name="Segoe UI" size="13" style="1"/>
-                          <foreground color="-460036"/>
-                          <text value="Load Employees"/>
+                          <background color="-15763858" />
+                          <borderPainted value="false" />
+                          <focusPainted value="false" />
+                          <font name="Segoe UI" size="13" style="1" />
+                          <foreground color="-1" />
+                          <text value="Load Employees" />
                         </properties>
                       </component>
                     </children>
@@ -311,57 +323,56 @@
                 </children>
               </grid>
               <grid id="d4001" binding="tableCardPanel" layout-manager="GridLayoutManager" row-count="3" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="10">
-                <margin top="16" left="16" bottom="16" right="16"/>
+                <margin top="0" left="0" bottom="0" right="0" />
                 <constraints>
-                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false" />
                 </constraints>
                 <properties>
-                  <background color="-1"/>
+                  <background color="-1" />
                 </properties>
-                <border type="line">
-                  <color color="-1906464"/>
-                </border>
+                <border type="none">
+                  </border>
                 <children>
                   <component id="d4002" class="javax.swing.JLabel" binding="tableSectionTitleLabel">
                     <constraints>
-                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false" />
                     </constraints>
                     <properties>
-                      <font name="Segoe UI" size="16" style="1"/>
-                      <foreground color="-14799557"/>
-                      <text value="Employees by City (HR.EMPLOYEES, HR.DEPARTMENTS, HR.LOCATIONS)"/>
+                      <font name="Segoe UI" size="16" style="1" />
+                      <foreground color="-14080732" />
+                      <text value="Employees by City (HR.EMPLOYEES, HR.DEPARTMENTS, HR.LOCATIONS)" />
                     </properties>
                   </component>
                   <component id="d4003" class="javax.swing.JLabel" binding="recordCountLabel">
                     <constraints>
-                      <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false"/>
+                      <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false" />
                     </constraints>
                     <properties>
-                      <font name="Segoe UI" size="12" style="0"/>
-                      <foreground color="-10190981"/>
-                      <text value="0 records"/>
+                      <font name="Segoe UI" size="12" style="0" />
+                      <foreground color="-8883860" />
+                      <text value="0 records" />
                     </properties>
                   </component>
                   <scrollpane id="d4004" binding="tableScrollPane">
                     <constraints>
-                      <grid row="1" column="0" row-span="2" col-span="2" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                      <grid row="1" column="0" row-span="2" col-span="2" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false" />
                     </constraints>
                     <properties>
-                      <background color="-1"/>
+                      <background color="-1" />
                     </properties>
                     <border type="line">
-                      <color color="-1906464"/>
+                      <color color="-2238772" />
                     </border>
                     <children>
                       <component id="d4005" class="javax.swing.JTable" binding="employeesTable">
-                        <constraints/>
+                        <constraints />
                         <properties>
-                          <autoResizeMode value="4"/>
-                          <font name="Segoe UI" size="13" style="0"/>
-                          <gridColor color="-1906464"/>
-                          <rowHeight value="28"/>
-                          <selectionBackground color="-2034945"/>
-                          <selectionForeground color="-15788246"/>
+                          <autoResizeMode value="4" />
+                          <font name="Segoe UI" size="13" style="0" />
+                          <gridColor color="-2238772" />
+                          <rowHeight value="28" />
+                          <selectionBackground color="-3676191" />
+                          <selectionForeground color="-15511990" />
                         </properties>
                       </component>
                     </children>
