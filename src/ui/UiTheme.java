@@ -46,8 +46,11 @@ final class UiTheme {
     private static final Color STATUS_ERROR_FG = Color.decode("#991B1B");
 
     private static final String[] TAB_LABELS = {
-            "Employees & City", "New Employee", "Employees & Manager",
-            "Dynamic Report", "Manager Analytics"
+            "Scenario 1: Employees & City",
+            "Scenario 2: Insert Employee",
+            "Scenario 3: Employees & Manager",
+            "Scenario 4: Dynamic Report",
+            "Scenario 5: Manager Analytics"
     };
 
     /** Texto mostrado en las celdas sin valor. */

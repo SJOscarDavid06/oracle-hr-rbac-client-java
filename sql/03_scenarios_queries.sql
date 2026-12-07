@@ -21,4 +21,4 @@ SELECT e.employee_id AS ID_EMPLEADO,
   FROM HR.EMPLOYEES e
   LEFT JOIN HR.EMPLOYEES m ON m.employee_id = e.manager_id
  ORDER BY e.employee_id;
---Escenario
+--Escenario 4
