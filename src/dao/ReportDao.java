@@ -48,21 +48,6 @@ public class ReportDao {
 
     public static Query managerReportQuery(ManagerFilter filter) {
         StringBuilder sql = new StringBuilder("""
-                WITH team AS (
-                    SELECT manager_id,
-                           COUNT(*) AS team_size,
-                           AVG(salary) AS average_salary,
-                           MAX(salary) AS top_salary
-                      FROM HR.EMPLOYEES
-                     WHERE manager_id IS NOT NULL
-                     GROUP BY manager_id
-                    HAVING 1 = 1""");
-        List<Object> parameters = new ArrayList<>();
-        addCondition(sql, parameters, "\n       AND COUNT(*) >= ?", filter.minEmployees());
-        addCondition(sql, parameters, "\n       AND AVG(salary) >= ?", filter.minAverageSalary());
-        sql.append("""
-
-                )
                 SELECT m.employee_id,
                        TRIM(m.first_name || ' ' || m.last_name) AS manager,
                        t.team_size,
@@ -70,7 +55,21 @@ public class ReportDao {
                        LISTAGG(TRIM(e.first_name || ' ' || e.last_name), ', ')
                            WITHIN GROUP (ORDER BY e.last_name, e.first_name) AS top_paid,
                        t.top_salary
-                  FROM team t
+                  FROM (
+                      SELECT manager_id,
+                             COUNT(*) AS team_size,
+                             AVG(salary) AS average_salary,
+                             MAX(salary) AS top_salary
+                        FROM HR.EMPLOYEES
+                       WHERE manager_id IS NOT NULL
+                       GROUP BY manager_id
+                      HAVING 1 = 1""");
+        List<Object> parameters = new ArrayList<>();
+        addCondition(sql, parameters, "\n       AND COUNT(*) >= ?", filter.minEmployees());
+        addCondition(sql, parameters, "\n       AND AVG(salary) >= ?", filter.minAverageSalary());
+        sql.append("""
+
+                  ) t
                   JOIN HR.EMPLOYEES m ON m.employee_id = t.manager_id
                   LEFT JOIN HR.EMPLOYEES e ON e.manager_id = t.manager_id AND e.salary = t.top_salary
                  GROUP BY m.employee_id, m.first_name, m.last_name,
