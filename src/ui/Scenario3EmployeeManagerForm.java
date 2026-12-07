@@ -1,5 +1,7 @@
 package ui;
 
+import dao.EmployeeDao;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -10,7 +12,6 @@ import java.util.concurrent.ExecutionException;
  * Interfaz gráfica para el Escenario 3: empleados y el nombre completo de su manager.
  *
  * <p>La pantalla no contiene JDBC: recibe los datos a través de {@link DataProvider}.
- * Buscar "TODO CONSULTAS" para ver dónde se conecta el acceso a datos.
  */
 public class Scenario3EmployeeManagerForm implements ScenarioScreen {
 
@@ -19,8 +20,6 @@ public class Scenario3EmployeeManagerForm implements ScenarioScreen {
                                      Integer managerId, String managerName) {
     }
 
-    // TODO CONSULTAS (Escenario 3): implementar esta interfaz con la consulta de empleados
-    // y el nombre completo de su manager (self-join de HR.EMPLOYEES).
     @FunctionalInterface
     public interface DataProvider {
         List<EmployeeManagerRow> findEmployeesWithManager() throws Exception;
@@ -62,9 +61,7 @@ public class Scenario3EmployeeManagerForm implements ScenarioScreen {
     private DefaultTableModel tableModel;
     private DataProvider dataProvider;
 
-    // TODO CONSULTAS (Escenario 3): texto que muestra "Inspect SQL / Session".
-    // Se asigna con setSqlPreview(...) desde ScreenNavigator.
-    private String sqlPreview = "-- The query for this scenario has not been connected yet.";
+    private String sqlPreview = EmployeeDao.EMPLOYEES_MANAGER_SQL;
 
     public Scenario3EmployeeManagerForm() {
         applyThemeStyling();

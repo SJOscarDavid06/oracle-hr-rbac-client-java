@@ -1,5 +1,6 @@
 package ui;
 
+import dao.ReportDao;
 import dao.Seniority;
 import model.InputValidator;
 import model.Option;
@@ -17,7 +18,6 @@ import java.util.concurrent.ExecutionException;
  * Interfaz gráfica para el Escenario 4: reporte de empleados con filtros combinados.
  *
  * <p>La pantalla no contiene JDBC: recibe los datos a través de {@link DataProvider}.
- * Buscar "TODO CONSULTAS" para ver dónde se conecta el acceso a datos.
  */
 public class Scenario4EmployeeReportForm implements ScenarioScreen {
 
@@ -26,7 +26,6 @@ public class Scenario4EmployeeReportForm implements ScenarioScreen {
                                     String managerName, BigDecimal salary, Seniority seniority) {
     }
 
-    // TODO CONSULTAS (Escenario 4): implementar esta interfaz.
     public interface DataProvider {
 
         /** Departamentos para el filtro: id = department_id, label = texto visible. */
@@ -87,9 +86,8 @@ public class Scenario4EmployeeReportForm implements ScenarioScreen {
     private DefaultTableModel tableModel;
     private DataProvider dataProvider;
 
-    // TODO CONSULTAS (Escenario 4): texto que muestra "Inspect SQL / Session".
-    // Se asigna con setSqlPreview(...) desde ScreenNavigator.
-    private String sqlPreview = "-- The query for this scenario has not been connected yet.";
+    private String sqlPreview = ReportDao.employeeReportQuery(
+            new ReportFilter(null, null, null, null)).sql();
 
     public Scenario4EmployeeReportForm() {
         applyThemeStyling();
