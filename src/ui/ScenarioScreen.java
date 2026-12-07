@@ -23,6 +23,8 @@ public interface ScenarioScreen {
     static void styleNavigationButtons(JButton... buttons) {
         for (JButton button : buttons) {
             applyFlatButtonBase(button);
+            button.setMnemonic(0);
+            button.setFont(new Font("Segoe UI", button.getFont().getStyle(), 13));
             button.setBorderPainted(false);
             button.setBorder(new EmptyBorder(8, 12, 8, 12));
         }

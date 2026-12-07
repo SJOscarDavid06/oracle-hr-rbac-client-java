@@ -145,25 +145,12 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
      * Aplica bordes, márgenes internos, cursores y efectos hover acorde a la guía visual.
      */
     private void applyThemeStyling() {
-        // El diseñador toma "&" como marca de atajo y lo quita del texto; por eso se asigna aquí
-        navScenario1Button.setText("Scenario 1: Employees & City");
-        navScenario3Button.setText("Scenario 3: Employees & Manager");
         headerTitleLabel.setText("Scenario 2 — Employee Registration");
-
-        // Bordes y espaciado de tarjetas
-        formCardPanel.setBorder(new CompoundBorder(
-                new LineBorder(BORDER_SUBTLE, 1, true),
-                new EmptyBorder(16, 16, 16, 16)
-        ));
-        tableCardPanel.setBorder(new CompoundBorder(
-                new LineBorder(BORDER_SUBTLE, 1, true),
-                new EmptyBorder(16, 16, 16, 16)
-        ));
-        headerPanel.setBorder(new CompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_SUBTLE),
-                new EmptyBorder(12, 20, 12, 20)
-        ));
-        sessionBadgePanel.setBorder(new EmptyBorder(8, 10, 8, 10));
+        UiTheme.styleShell(headerPanel, sessionBadgePanel, inspectSqlButton, 2,
+                navScenario1Button, navScenario2Button, navScenario3Button,
+                navScenario4Button, navScenario5Button);
+        UiTheme.accentCard(formCardPanel);
+        UiTheme.plainCard(tableCardPanel);
 
         // Estilo uniforme para campos de texto
         JTextField[] textFields = {
@@ -193,13 +180,8 @@ public class Scenario2EmployeeInsertForm implements ScenarioScreen {
             combo.setForeground(TEXT_PRIMARY);
         }
 
-        ScenarioScreen.styleNavigationButtons(
-                navScenario1Button, navScenario2Button, navScenario3Button,
-                navScenario4Button, navScenario5Button
-        );
-        ScenarioScreen.styleSecondaryButton(inspectSqlButton, BORDER_SUBTLE);
-        ScenarioScreen.styleSecondaryButton(clearFormButton, BORDER_SUBTLE);
-        ScenarioScreen.stylePrimaryButton(saveEmployeeButton, COLOR_PRIMARY, COLOR_PRIMARY_HOVER);
+        UiTheme.secondaryButton(clearFormButton);
+        UiTheme.primaryButton(saveEmployeeButton);
     }
 
     /**

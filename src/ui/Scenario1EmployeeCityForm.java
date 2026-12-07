@@ -90,32 +90,14 @@ public class Scenario1EmployeeCityForm implements ScenarioScreen {
      * Aplica bordes, márgenes internos, cursores y efectos hover acorde a la guía visual.
      */
     private void applyThemeStyling() {
-        // El diseñador toma "&" como marca de atajo y lo quita del texto; por eso se asigna aquí
-        navScenario1Button.setText("Scenario 1: Employees & City");
-        navScenario3Button.setText("Scenario 3: Employees & Manager");
         headerTitleLabel.setText("Scenario 1 — Employees & City");
-
-        queryCardPanel.setBorder(new CompoundBorder(
-                new LineBorder(BORDER_SUBTLE, 1, true),
-                new EmptyBorder(16, 16, 16, 16)
-        ));
-        tableCardPanel.setBorder(new CompoundBorder(
-                new LineBorder(BORDER_SUBTLE, 1, true),
-                new EmptyBorder(16, 16, 16, 16)
-        ));
-        headerPanel.setBorder(new CompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_SUBTLE),
-                new EmptyBorder(12, 20, 12, 20)
-        ));
-        sessionBadgePanel.setBorder(new EmptyBorder(8, 10, 8, 10));
-
-        ScenarioScreen.styleNavigationButtons(
+        UiTheme.styleShell(headerPanel, sessionBadgePanel, inspectSqlButton, 1,
                 navScenario1Button, navScenario2Button, navScenario3Button,
-                navScenario4Button, navScenario5Button
-        );
-        ScenarioScreen.styleSecondaryButton(inspectSqlButton, BORDER_SUBTLE);
-        ScenarioScreen.styleSecondaryButton(clearTableButton, BORDER_SUBTLE);
-        ScenarioScreen.stylePrimaryButton(loadEmployeesButton, COLOR_PRIMARY, COLOR_PRIMARY_HOVER);
+                navScenario4Button, navScenario5Button);
+        UiTheme.accentCard(queryCardPanel);
+        UiTheme.plainCard(tableCardPanel);
+        UiTheme.secondaryButton(clearTableButton);
+        UiTheme.primaryButton(loadEmployeesButton);
     }
 
     /**
